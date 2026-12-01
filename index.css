@@ -100,7 +100,9 @@ h2 {
 .Album-Cover{
   background-color: plum ;
 }
-
+.Interactive_Instrument {
+  background-color: lightgoldenrodyellow;
+}
 @media (max-width: 600px) {
   body {
     padding: 45px 6%;
