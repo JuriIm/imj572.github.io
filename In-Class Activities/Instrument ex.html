@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Interactive Instrument</title>
+
+  <style>
+    body {
+      margin: 0;
+      background-color: #5d25a5;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .sound-button {
+      border: 5px solid;
+      background-color: white;
+      color: #ff51fb;
+      font-size: 36px;
+      padding: 20px;
+    }
+
+    .sound-button:hover {
+      background-color: #9d0000;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+  <button class="sound-button">Let me talk!</button>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/15.1.22/Tone.js"></script>
+
+  <script>
+    const button = document.querySelector(".sound-button");
+    let synth;
+
+    async function playSound() {
+      await Tone.start();
+
+      if (!synth) {
+        synth = new Tone.Synth().toDestination();
+      }
+
+      synth.triggerAttackRelease("C4", "8n");
+    }
+
+    button.addEventListener("click", playSound);
+  </script>
+</body>
+</html>

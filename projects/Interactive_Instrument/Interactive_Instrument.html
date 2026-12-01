@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Interactive Instrument</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: black;
+      color: white;
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    }
+
+    .instrument {
+      width: min(92vw, 860px);
+      padding: 32px 0;
+      text-align: center;
+    }
+
+    button {
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    /* 위쪽 알파벳 */
+    .keyboard-row {
+      display: flex;
+      justify-content: center;
+    }
+
+    .sound-button {
+      width: clamp(28px, 5.2vw, 60px);
+      height: 1.25em;
+      font-size: clamp(26px, 5.5vw, 60px);
+      font-weight: 300;
+      line-height: 1;
+    }
+
+    #space {
+      display: block;
+      width: 160px;
+      height: 32px;
+      margin: 12px auto 0;
+      border: 1px solid currentColor;
+      border-radius: 0;
+      font-size: 16px;
+    }
+
+    .active {
+      color: #c4ff45;
+    }
+
+    /* 단어나 문장이 보이는 곳 */
+    .key-display {
+      display: block;
+      width: 100%;
+      margin: clamp(32px, 7vw, 80px) auto 0;
+      padding: 0;
+      border: 0;
+      outline: none;
+      resize: none;
+      overflow: hidden;
+      background: black;
+      color: #c4ff45;
+      caret-color: #c4ff45;
+      font-family: inherit;
+      font-size: clamp(48px, 9vw, 104px);
+      font-weight: 300;
+      line-height: 1.15;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    /* 아래쪽 컨트롤 */
+    .controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: clamp(24px, 6vw, 72px);
+      margin-top: clamp(16px, 3vw, 34px);
+    }
+
+    .controls button {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      font-size: 28px;
+    }
+
+    .controls img {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+    }
+
+    .controls [hidden] {
+      display: none;
+    }
+
+    button:focus-visible {
+      outline: 1px solid #c4ff45;
+      outline-offset: 3px;
+    }
+
+    #audio-message:empty {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="instrument">
+    <div class="keyboard" role="group" aria-label="Alphabet keyboard"></div>
+
+    <button id="space">space</button>
+
+    <textarea
+      class="key-display"
+      aria-label="Type a word or sentence"
+      rows="1"
+      spellcheck="false"
+      autocapitalize="characters"
+    ></textarea>
+
+    <div class="controls">
+      <button id="stop" aria-label="Stop" title="Stop (Esc)">
+        <img src="images/pause.png" alt="">
+        <span hidden>Ⅱ</span>
+      </button>
+
+      <button id="play" aria-label="Play" title="Play (Enter)">
+        <img src="images/play.png" alt="">
+        <span hidden>▷</span>
+      </button>
+
+      <button id="delete" aria-label="Delete" title="Delete (Backspace)">
+        <img src="images/delete.png" alt="">
+        <span hidden>⌫</span>
+      </button>
+    </div>
+
+    <p id="audio-message" role="status"></p>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/15.1.22/Tone.js"></script>
+
+  <script>
+    const keyboard = document.querySelector(".keyboard");
+    const display = document.querySelector(".key-display");
+    const spaceButton = document.querySelector("#space");
+    const audioMessage = document.querySelector("#audio-message");
+
+    // 글자별 소리 설정. 음높이와 길이는 여기서 바꾸면 돼.
+    const letterSounds = {
+      // 첫 줄: MonoSynth
+      Q: { instrument: "mono", note: "C4", duration: "8n" },
+      W: { instrument: "mono", note: "E2", duration: "4n" },
+      E: { instrument: "mono", note: "A5", duration: "8n" },
+      R: { instrument: "mono", note: "G3", duration: "16n" },
+      T: { instrument: "mono", note: "D5", duration: "8n" },
+      Y: { instrument: "mono", note: "A2", duration: "4n" },
+      U: { instrument: "mono", note: "E5", duration: "16n" },
+      I: { instrument: "mono", note: "G4", duration: "8n" },
+      O: { instrument: "mono", note: "D3", duration: "8n" },
+      P: { instrument: "mono", note: "C5", duration: "4n" },
+
+      // 둘째 줄: 드럼과 퍼커션
+      A: { instrument: "drum", note: "C1", duration: "8n" },    // 낮은 킥
+      S: { instrument: "snare", duration: 0.10 },              // 스네어
+      D: { instrument: "hat", duration: 0.025 },               // 짧은 하이햇
+      F: { instrument: "drum", note: "G2", duration: "8n" },   // 낮은 탐
+      G: { instrument: "drum", note: "D3", duration: "16n" },  // 높은 탐
+      H: { instrument: "shaker", duration: 0.12 },             // 셰이커
+      J: { instrument: "wood", note: "G4", duration: "32n" },  // 우드블록
+      K: { instrument: "hat", duration: 0.20 },                // 긴 하이햇
+      L: { instrument: "bell", note: "B5", duration: "32n" },  // 금속성 타격음
+
+      // 셋째 줄: 베이스, 튕기는 소리, 벨
+      Z: { instrument: "bass", note: "C2", duration: "4n" },
+      X: { instrument: "bass", note: "G2", duration: "16n" },
+      C: { instrument: "pluck", note: "E4", duration: "16n" },
+      V: { instrument: "bell", note: "A4", duration: "8n" },
+      B: { instrument: "bass", note: "D2", duration: "8n" },
+      N: { instrument: "pluck", note: "G5", duration: "8n" },
+      M: { instrument: "bell", note: "E6", duration: "4n" }
+    };
+
+    // 처음 연주할 때 악기 만들기
+    function createInstruments() {
+      function pitched(voice, options) {
+        return new Tone.PolySynth(voice, options).toDestination();
+      }
+
+      function percussion(noiseType, filterType, frequency, decay, volume) {
+        const filter = new Tone.Filter(frequency, filterType).toDestination();
+
+        return new Tone.NoiseSynth({
+          volume: volume,
+          noise: { type: noiseType },
+          envelope: {
+            attack: 0.002,
+            decay: decay,
+            sustain: 0.18,
+            release: 0.035
+          }
+        }).connect(filter);
+      }
+
+      return {
+        mono: pitched(Tone.MonoSynth, {
+          volume: -8,
+          oscillator: { type: "square8" },
+          envelope: {
+            attack: 0.05, decay: 0.3, sustain: 0.4, release: 0.8
+          },
+          filterEnvelope: {
+            attack: 0.001, decay: 0.7, sustain: 0.1, release: 0.8,
+            baseFrequency: 300, octaves: 4
+          }
+        }),
+
+        drum: pitched(Tone.MembraneSynth, {
+          volume: -7,
+          pitchDecay: 0.035,
+          octaves: 4,
+          envelope: {
+            attack: 0.001, decay: 0.19, sustain: 0.01, release: 0.12
+          }
+        }),
+
+        snare: percussion("white", "bandpass", 1800, 0.10, -7),
+        hat: percussion("white", "highpass", 6500, 0.08, -8),
+        shaker: percussion("pink", "highpass", 2800, 0.14, -5),
+
+        wood: pitched(Tone.Synth, {
+          volume: -9,
+          oscillator: { type: "triangle" },
+          envelope: {
+            attack: 0.001, decay: 0.045, sustain: 0, release: 0.025
+          }
+        }),
+
+        bass: pitched(Tone.Synth, {
+          volume: -7,
+          oscillator: { type: "triangle" },
+          envelope: {
+            attack: 0.008, decay: 0.18, sustain: 0.45, release: 0.12
+          }
+        }),
+
+        pluck: pitched(Tone.AMSynth, {
+          volume: -9,
+          harmonicity: 2,
+          envelope: {
+            attack: 0.002, decay: 0.16, sustain: 0.02, release: 0.16
+          }
+        }),
+
+        bell: pitched(Tone.FMSynth, {
+          volume: -13,
+          harmonicity: 2.7,
+          modulationIndex: 8,
+          envelope: {
+            attack: 0.002, decay: 0.35, sustain: 0.03, release: 0.45
+          }
+        })
+      };
+    }
+
+    let instruments;
+
+    async function startAudio() {
+      if (!window.Tone) {
+        throw new Error("Tone.js could not load. Check your connection and reload.");
+      }
+
+      await Tone.start();
+
+      if (!instruments) {
+        instruments = createInstruments();
+      }
+
+      audioMessage.textContent = "";
+    }
+
+    // 음이 있는 악기는 note + duration, 노이즈 타악기는 duration만 사용
+    function soundLetter(letter) {
+      const sound = letterSounds[letter];
+      if (!sound) return;
+
+      const instrument = instruments[sound.instrument];
+
+      if (sound.note) {
+        instrument.triggerAttackRelease(sound.note, sound.duration);
+      } else {
+        instrument.triggerAttackRelease(sound.duration);
+      }
+    }
+
+    const keyButtons = { " ": spaceButton };
+    let activeButton;
+    let playbackTimer;
+    let playbackVersion = 0;
+
+    for (const letters of ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"]) {
+      const row = document.createElement("div");
+      row.className = "keyboard-row";
+
+      for (const letter of letters) {
+        const button = document.createElement("button");
+        button.className = "sound-button";
+        button.textContent = letter;
+        button.addEventListener("click", () => editPhrase(letter));
+
+        keyButtons[letter] = button;
+        row.append(button);
+      }
+
+      keyboard.append(row);
+    }
+
+    function highlight(letter) {
+      if (activeButton) activeButton.classList.remove("active");
+
+      activeButton = keyButtons[letter];
+      if (activeButton) activeButton.classList.add("active");
+    }
+
+    async function playTypedLetter(letter) {
+      highlight(letter);
+      if (!letterSounds[letter]) return;
+
+      try {
+        await startAudio();
+        soundLetter(letter);
+      } catch (error) {
+        audioMessage.textContent = "Audio: " + error.message;
+      }
+    }
+
+    function resizeDisplay() {
+      display.style.height = "auto";
+      display.style.height = display.scrollHeight + "px";
+    }
+
+    function letterBeforeCursor() {
+      return display.value.slice(0, display.selectionStart).slice(-1).toUpperCase();
+    }
+
+    function stopPlayback() {
+      clearTimeout(playbackTimer);
+      playbackVersion += 1;
+      highlight(letterBeforeCursor());
+    }
+
+    // 화면 버튼으로 입력하거나 삭제
+    function editPhrase(text) {
+      stopPlayback();
+
+      let start = display.selectionStart;
+      const end = display.selectionEnd;
+
+      if (text === "" && start === end) {
+        start = Math.max(0, start - 1);
+      }
+
+      display.setRangeText(text, start, end, "end");
+      resizeDisplay();
+
+      if (text === "") {
+        highlight(letterBeforeCursor());
+      } else {
+        playTypedLetter(text);
+      }
+    }
+
+    // 단어나 문장을 한 글자씩 재생
+    async function playPhrase() {
+      stopPlayback();
+
+      const letters = Array.from(display.value.toUpperCase());
+      if (letters.length === 0) return;
+
+      const version = playbackVersion;
+      let index = 0;
+
+      try {
+        await startAudio();
+      } catch (error) {
+        audioMessage.textContent = "Audio: " + error.message;
+        return;
+      }
+
+      if (version !== playbackVersion) return;
+
+      function nextLetter() {
+        if (index >= letters.length) {
+          highlight(letterBeforeCursor());
+          return;
+        }
+
+        const letter = letters[index];
+        highlight(letter);
+        soundLetter(letter);
+        index += 1;
+
+        // 같은 글자가 연속돼도 한 번씩 깜빡이게 하기
+        playbackTimer = setTimeout(() => {
+          highlight("");
+          playbackTimer = setTimeout(nextLetter, 70);
+        }, 280);
+      }
+
+      nextLetter();
+    }
+
+    // 입력칸 안에서 직접 타이핑
+    display.addEventListener("input", (event) => {
+      stopPlayback();
+      resizeDisplay();
+
+      if (event.inputType.startsWith("insert")) {
+        playTypedLetter(letterBeforeCursor());
+      }
+    });
+
+    // 입력칸을 먼저 클릭하지 않아도 키보드로 연주
+    document.addEventListener("keydown", (event) => {
+      if (event.isComposing || event.metaKey || event.ctrlKey || event.altKey) {
+        return;
+      }
+
+      const key = event.key;
+      const focusedButton = event.target.matches("button:focus-visible");
+
+      if (key === "Escape") {
+        stopPlayback();
+      } else if (key === "Enter") {
+        if (focusedButton) return;
+        playPhrase();
+      } else if (event.target === display) {
+        return;
+      } else if (key === "Backspace") {
+        editPhrase("");
+      } else if (key === " " && focusedButton) {
+        return;
+      } else if (/^[a-z ]$/i.test(key)) {
+        editPhrase(key.toUpperCase());
+      } else {
+        return;
+      }
+
+      event.preventDefault();
+    });
+
+    spaceButton.addEventListener("click", () => editPhrase(" "));
+    document.querySelector("#stop").addEventListener("click", stopPlayback);
+    document.querySelector("#play").addEventListener("click", playPhrase);
+    document.querySelector("#delete").addEventListener("click", () => editPhrase(""));
+
+    // 이미지가 없을 때 임시 아이콘 표시
+    for (const image of document.querySelectorAll(".controls img")) {
+      function showSymbol() {
+        image.hidden = true;
+        image.nextElementSibling.hidden = false;
+      }
+
+      image.addEventListener("error", showSymbol);
+
+      if (image.complete && image.naturalWidth === 0) {
+        showSymbol();
+      }
+    }
+
+    window.addEventListener("resize", resizeDisplay);
+    resizeDisplay();
+  </script>
+</body>
+</html>
