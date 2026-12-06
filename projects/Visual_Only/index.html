@@ -1,52 +1,71 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hide and Reveal</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Visual Only — Hide &amp; Reveal</title>
+  <!-- 기존에 연결하신 CSS 파일명과 다르면 href만 맞춰주세요 -->
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div
-    id="start-screen"
-    onclick="document.body.classList.add('started')"
-  ></div>
 
-  <main>
-    <div class="image-stage">
-      <img
-        class="background-image"
-        src="visual only images/visual imgBW.jpg"
-        alt="New York skyline"
-      >
+  <!-- 클릭 전 원형 펄스 힌트가 뜨는 시작 화면 -->
+  <div id="start-screen"></div>
 
-      <img
-        class="plane"
-        src="visual only images/planes.png"
-        alt=""
-      >
+  <!-- 메인 비주얼 스테이지 -->
+  <div class="image-stage">
+    <img class="background-image" src="visual only images/visual img.jpg" alt="Background">
+    <img class="plane" src="visual only images/plane.png" alt="Plane">
 
-      <div class="black-box box-1"></div>
-      <div class="black-box box-2"></div>
-      <div class="black-box box-3"></div>
-      <div class="black-box box-4"></div>
-      <div class="black-box box-5"></div>
-      <div class="black-box box-6"></div>
-      <div class="black-box box-7"></div>
-      <div class="black-box box-8"></div>
-      <div class="black-box box-9"></div>
-      <div class="black-box box-10"></div>
-      <div class="black-box box-11"></div>
-      <div class="black-box box-12"></div>
-      <div class="black-box box-13"></div>
-      <div class="black-box box-14"></div>
-      <div class="black-box box-15"></div>
-      <div class="black-box box-16"></div>
-      <div class="black-box box-17"></div>
-      <div class="black-box box-18"></div>
-      <div class="black-box box-19"></div>
-      <div class="black-box box-20"></div>
-    </div>
-  </main>
+    <div class="black-box box-1"></div>
+    <div class="black-box box-2"></div>
+    <div class="black-box box-3"></div>
+    <div class="black-box box-4"></div>
+    <div class="black-box box-5"></div>
+    <div class="black-box box-6"></div>
+    <div class="black-box box-7"></div>
+    <div class="black-box box-8"></div>
+    <div class="black-box box-9"></div>
+    <div class="black-box box-10"></div>
+    <div class="black-box box-11"></div>
+    <div class="black-box box-12"></div>
+    <div class="black-box box-13"></div>
+    <div class="black-box box-14"></div>
+    <div class="black-box box-15"></div>
+    <div class="black-box box-16"></div>
+    <div class="black-box box-17"></div>
+    <div class="black-box box-18"></div>
+    <div class="black-box box-19"></div>
+    <div class="black-box box-20"></div>
+  </div>
+
+  <!-- 화면 밖에 숨겨진 유튜브 오디오 플레이어 -->
+  <div id="yt-player" style="position: fixed; width: 0; height: 0; overflow: hidden; pointer-events: none;"></div>
+
+  <script src="https://www.youtube.com/iframe_api"></script>
+  <script>
+    let player;
+
+    function onYouTubeIframeAPIReady() {
+      player = new YT.Player('yt-player', {
+        videoId: 'f2x024x3x2Q',
+        playerVars: {
+          autoplay: 0,
+          loop: 1,
+          playlist: 'f2x024x3x2Q'
+        }
+      });
+    }
+
+    const startScreen = document.getElementById("start-screen");
+    startScreen.addEventListener("click", () => {
+      document.body.classList.add("started");
+      if (player && player.playVideo) {
+        player.setVolume(80);
+        player.playVideo();
+      }
+    });
+  </script>
+
 </body>
 </html>

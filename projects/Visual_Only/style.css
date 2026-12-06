@@ -173,19 +173,72 @@ body {
   }
 }
 
-/* 클릭 전 시작 화면 */
+/* [피드백 반영] 시작 화면: 완전한 올블랙 대신 중앙 원형 펄스 힌트 배치 */
 #start-screen {
   position: fixed;
   inset: 0;
   background-color: black;
   z-index: 100;
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   transition: opacity 1.5s ease;
 }
 
+/* 중앙에서 맥박처럼 뛰는 얇은 원형 시각 힌트 */
+#start-screen::before {
+  content: "";
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  animation: pulse-ring 2.4s ease-out infinite;
+}
+
+/* 안쪽 작은 중심점 */
+#start-screen::after {
+  content: "";
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.9);
+  animation: pulse-dot 2.4s ease-in-out infinite;
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+@keyframes pulse-dot {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.4);
+    opacity: 0.4;
+  }
+}
+
+/* 클릭하면 원이 확 커지면서 시작 화면 페이드아웃 */
 body.started #start-screen {
   opacity: 0;
   pointer-events: none;
+}
+
+body.started #start-screen::before {
+  transform: scale(6);
+  opacity: 0;
+  transition: transform 1.2s ease, opacity 1.2s ease;
 }
 
 /* 클릭하면 애니메이션 시작 */
