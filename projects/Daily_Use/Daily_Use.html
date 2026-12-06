@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Color Pairs</title>
+  <style>
+    @font-face {
+      font-family: Coolvetica;
+      src: local("Coolvetica"), local("Coolvetica Rg"),
+           local("Coolvetica Regular"), local("CoolveticaRg-Regular"),
+           url("Coolvetica.woff2") format("woff2");
+      font-display: swap;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: #24231f;
+      font-family: Coolvetica, Arial, sans-serif;
+      background: linear-gradient(115deg, #ffcbd5, #ffe3af, #d9edc4, #bde3ee, #d9c9ef, #ffd1dc);
+      background-size: 300% 300%;
+      animation: rainbow 18s ease-in-out infinite alternate;
+    }
+    @keyframes rainbow {
+      from { background-position: 0% 35%; }
+      to { background-position: 100% 70%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      body { animation: none; }
+    }
+
+    main { max-width: 1150px; margin: auto; padding: 24px 5%; }
+    header, nav, .controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    header { justify-content: space-between; padding-bottom: 14px; }
+    h1 { margin: 0; font-size: clamp(38px, 6vw, 72px); letter-spacing: -.05em; }
+    h1, h2 { font-weight: normal; }
+    /* A deeper rainbow keeps the title readable on the pastel background. */
+    @supports (background-clip: text) or (-webkit-background-clip: text) {
+      h1 {
+        background-image: linear-gradient(100deg, #8c1743, #944018, #78600a, #216147, #205788, #663891, #8c1743);
+        background-size: 170% 100%;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        animation: rainbow 12s ease-in-out infinite alternate;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      h1 { animation: none; }
+    }
+    @media (forced-colors: active) {
+      h1 { color: CanvasText; background: none; }
+    }
+    button, input { font: inherit; }
+    button, #hex {
+      color: inherit;
+      background: #ffffff50;
+      border: 1px solid #777;
+      border-radius: 5px;
+      padding: 8px 12px;
+    }
+    button { cursor: pointer; }
+    button[aria-pressed="true"], #match { background: #24231f; color: white; }
+
+    .stage {
+      --paper: #E62A17;
+      --ink: #0D0D0D;
+      --cream: #E6E5DF;
+      display: grid;
+      place-items: center;
+      min-height: clamp(520px, 67vh, 740px);
+      padding: 28px 0 clamp(40px, 7vh, 76px);
+    }
+    .art { background: var(--paper); color: var(--ink); box-shadow: 0 6px 16px #0002; }
+
+    /* Swiss typography poster layout */
+    .poster {
+      position: relative;
+      width: min(100%, clamp(340px, 52vh, 450px));
+      aspect-ratio: 3 / 4.25;
+      overflow: hidden;
+      font-family: Helvetica, Arial, sans-serif;
+    }
+    .poster-top {
+      position: absolute;
+      top: 7.5%;
+      right: 7%;
+      text-align: right;
+      font-size: clamp(10px, 1.45vh, 13px);
+      font-weight: bold;
+      line-height: 1.35;
+      letter-spacing: -0.02em;
+    }
+    .poster-top p { margin: 0; }
+
+    .poster-big {
+      position: absolute;
+      left: 5.5%;
+      bottom: -1%;
+      margin: 0;
+      font-size: clamp(148px, 23vh, 210px);
+      font-weight: bold;
+      line-height: 0.78;
+      letter-spacing: -0.075em;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .light-letter { color: var(--cream); }
+    .dark-letter {
+      color: var(--ink);
+      margin-left: -0.055em;
+      margin-right: -0.06em;
+    }
+
+    /* Editorial layout */
+    .book {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      width: min(100%, 920px);
+      aspect-ratio: 1.9;
+      min-height: 340px;
+      overflow: hidden;
+    }
+    .page {
+      min-width: 0;
+      padding: 8%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .page h2 {
+      font-size: clamp(36px, 6.2vw, 84px);
+      margin: 16px 0;
+      letter-spacing: -.05em;
+      line-height: .94;
+      cursor: pointer;
+    }
+    .page p {
+      max-width: 28ch;
+      line-height: 1.45;
+      font-size: clamp(13px, 1.3vw, 15px);
+    }
+
+    /* Right page graphic with bold vertical type and circles */
+    .plate {
+      position: relative;
+      background: var(--ink);
+      color: var(--paper);
+      overflow: hidden;
+      font-family: Helvetica, Arial, sans-serif;
+    }
+    .dot {
+      position: absolute;
+      width: 44%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: var(--cream);
+      opacity: 0.34;
+    }
+    .d1 { top: -8%; left: 6%; }
+    .d2 { top: 28%; left: 6%; }
+    .d3 { top: 64%; left: 6%; }
+    .d4 { top: 10%; right: 6%; }
+    .d5 { top: 46%; right: 6%; }
+
+    .columns {
+      position: relative;
+      height: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      padding: 0 3%;
+    }
+    .col {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .vertical-word {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-size: clamp(46px, 7.2vw, 82px);
+      font-weight: bold;
+      line-height: 0.84;
+      letter-spacing: -0.05em;
+      white-space: nowrap;
+    }
+
+    .side-notes {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 7% 0;
+      font-size: clamp(6.5px, 0.8vw, 9px);
+      font-weight: bold;
+      line-height: 1.25;
+      letter-spacing: 0.05em;
+      text-align: center;
+    }
+    .note-left { left: 32.5%; }
+    .note-right { left: 65.5%; }
+    .side-notes span { display: block; }
+
+    [hidden] { display: none !important; }
+    .controls { justify-content: center; padding: 14px 0; }
+    label { display: inline-flex; align-items: center; gap: 8px; }
+    #hex { width: 7em; }
+    #seed { width: 38px; height: 32px; }
+    #titleText { width: 150px; border: 0; border-bottom: 1px solid; background: transparent; }
+    .chip span { display: inline-block; width: 16px; height: 16px; border: 1px solid #777; border-radius: 50%; vertical-align: middle; }
+    #status { font-size: 14px; text-align: center; }
+
+    @media (min-width: 800px) {
+      main {
+        position: relative;
+        padding-left: clamp(132px, 15vw, 188px);
+        min-height: 100vh;
+      }
+      h1 {
+        position: absolute;
+        top: 12px;
+        left: calc((100% - 100vw) / 2 + 6px);
+        margin: 0;
+        writing-mode: vertical-rl;
+        transform: rotate(180deg);
+        font-size: clamp(108px, min(14vw, 21vh), 210px);
+        line-height: 1;
+        white-space: nowrap;
+      }
+      header { justify-content: flex-end; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Color Pairs</h1>
+      <nav aria-label="Preview format">
+        <button id="posterButton" aria-pressed="true">Poster</button>
+        <button id="bookButton" aria-pressed="false">Editorial</button>
+      </nav>
+    </header>
+
+    <div class="stage">
+      <section class="art poster">
+        <div class="poster-top">
+          <p>
+            Juri Im<br>
+            Interaction Lab<br>
+            Fall 2026<br>
+            Daily-Use Web Tool
+          </p>
+        </div>
+
+        <h2 class="poster-big" id="posterBig">
+          <span class="light-letter">c</span><span class="dark-letter">o</span><span class="light-letter">l</span><span class="dark-letter">o</span><span class="light-letter">r</span>
+        </h2>
+      </section>
+
+      <section class="art book" hidden>
+        <div class="page">
+          <small>Color study · <span id="number">01</span></small>
+          <h2 class="headline">color</h2>
+          <p>Color pairing is one of the most essential foundations in design. The right contrast shapes mood, clarity, and visual hierarchy.</p>
+          <small>Visual harmony &amp; contrast</small>
+        </div>
+
+        <div class="plate">
+          <div class="dot d1"></div>
+          <div class="dot d2"></div>
+          <div class="dot d3"></div>
+          <div class="dot d4"></div>
+          <div class="dot d5"></div>
+
+          <div class="side-notes note-left">
+            <div>
+              <span>C</span><span>O</span><span>M</span><span>M</span><span>U</span><span>N</span><span>I</span><span>C</span><span>A</span><span>T</span><span>I</span><span>O</span><span>N</span>
+            </div>
+            <div>
+              <span>D</span><span>E</span><span>S</span><span>I</span><span>G</span><span>N</span>
+            </div>
+          </div>
+
+          <div class="side-notes note-right">
+            <div>
+              <span>C</span><span>O</span><span>M</span><span>M</span><span>U</span><span>N</span><span>I</span><span>C</span><span>A</span><span>T</span><span>I</span><span>O</span><span>N</span>
+            </div>
+            <div>
+              <span>D</span><span>E</span><span>S</span><span>I</span><span>G</span><span>N</span>
+            </div>
+          </div>
+
+          <div class="columns">
+            <div class="col"><span class="vertical-word">PARSONS</span></div>
+            <div class="col"><span class="vertical-word">SCHOOL OF</span></div>
+            <div class="col"><span class="vertical-word">DESIGN</span></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="controls">
+      <label>Start with a color <input type="color" id="seed" value="#E62A17"></label>
+      <input id="hex" aria-label="Starting HEX color" value="#E62A17" maxlength="7">
+      <button id="match">Find a match ↗</button>
+      <button id="random">Random pair ↗</button>
+    </div>
+    <div class="controls">
+      <label>Preview title <input id="titleText" value="color" maxlength="12"></label>
+      <button id="swap">⇄ Swap</button>
+      <button class="chip" id="paper"><span></span> <b></b></button>
+      <button class="chip" id="ink"><span></span> <b></b></button>
+    </div>
+    <p id="status" role="status">Click a color to copy its HEX.</p>
+  </main>
+
+  <script>
+    // Each row has a light color and a dark color from my references.
+    const palettes = [
+      ["#E62A17", "#0D0D0D"], ["#AEC4D9", "#560307"],
+      ["#8ACCC0", "#991511"], ["#98CDEB", "#572C19"],
+      ["#FFFCEF", "#7B021F"], ["#C2CA91", "#57152B"],
+      ["#EDD3C8", "#3E5036"], ["#D7CEE7", "#613820"],
+      ["#E6D590", "#293E5B"]
+    ];
+
+    const stage = document.querySelector(".stage");
+    const seed = document.querySelector("#seed");
+    const hex = document.querySelector("#hex");
+    const titleText = document.querySelector("#titleText");
+    const status = document.querySelector("#status");
+    const posterBig = document.querySelector("#posterBig");
+
+    let paper = palettes[0][0];
+    let ink = palettes[0][1];
+    let reversed = false;
+    let edition = 1;
+    let lastPalette = 0;
+
+    function showColors() {
+      stage.style.setProperty("--paper", paper);
+      stage.style.setProperty("--ink", ink);
+      if (brightness(paper) < 0.25) {
+        stage.style.setProperty("--cream", "#3A68B8");
+      } else {
+        stage.style.setProperty("--cream", "#E6E5DF");
+      }
+      document.querySelector("#paper span").style.background = paper;
+      document.querySelector("#ink span").style.background = ink;
+      document.querySelector("#paper b").textContent = paper;
+      document.querySelector("#ink b").textContent = ink;
+      document.querySelector("#number").textContent = String(edition).padStart(2, "0");
+    }
+
+    // Read the red, green and blue amounts from a HEX code.
+    function channels(color) {
+      return [parseInt(color.slice(1, 3), 16), parseInt(color.slice(3, 5), 16),
+              parseInt(color.slice(5, 7), 16)];
+    }
+
+    function vary(color) {
+      const shift = Math.floor(Math.random() * 25) - 12;
+      let result = "#";
+      channels(color).forEach(function(channel) {
+        const value = Math.max(0, Math.min(255, channel + shift));
+        result += value.toString(16).padStart(2, "0");
+      });
+      return result.toUpperCase();
+    }
+
+    // Keep small editorial text readable on the chosen background.
+    function brightness(color) {
+      const values = channels(color).map(function(channel) {
+        const c = channel / 255;
+        if (c <= 0.04045) return c / 12.92;
+        return ((c + 0.055) / 1.055) ** 2.4;
+      });
+      return values[0]*0.2126 + values[1]*0.7152 + values[2]*0.0722;
+    }
+
+    function readablePartner(base, color) {
+      const light = brightness(base);
+      let step = 6;
+      if ((light + 0.05) / 0.05 > 1.05 / (light + 0.05)) step = -6;
+      for (let i = 0; i < 44; i++) {
+        const other = brightness(color);
+        if ((Math.max(light, other)+0.05)/(Math.min(light, other)+0.05) >= 4.5) break;
+        const values = channels(color);
+        color = "#";
+        values.forEach(function(value) {
+          value = Math.max(0, Math.min(255, value + step));
+          color += value.toString(16).padStart(2, "0");
+        });
+      }
+      return color.toUpperCase();
+    }
+
+    function matchColor() {
+      let value = hex.value.trim().replace(/^#/, "");
+      if (/^[0-9a-f]{3}$/i.test(value)) {
+        value = value[0]+value[0]+value[1]+value[1]+value[2]+value[2];
+      }
+      if (!/^[0-9a-f]{6}$/i.test(value)) {
+        status.textContent = "Enter a HEX color, like #E62A17.";
+        return;
+      }
+      const base = "#" + value.toUpperCase();
+      seed.value = base;
+      hex.value = base;
+      const [r, g, b] = channels(base);
+      let bestScore = Infinity;
+      let partner = "";
+
+      // Look for a similar reference color, then try its partner.
+      palettes.forEach(function(pair) {
+        pair.forEach(function(color, index) {
+          const [red, green, blue] = channels(color);
+          const distance = (r-red)**2 + (g-green)**2 + (b-blue)**2;
+          const score = distance + Math.random() * 9000;
+          if (score < bestScore) {
+            bestScore = score;
+            partner = pair[1-index];
+          }
+        });
+      });
+      partner = readablePartner(base, vary(partner));
+      if (reversed) {
+        ink = base;
+        paper = partner;
+      } else {
+        paper = base;
+        ink = partner;
+      }
+      edition++;
+      showColors();
+      status.textContent = "Matched " + base + " with " + (reversed ? paper : ink);
+    }
+
+    document.querySelector("#match").onclick = matchColor;
+    seed.oninput = function() { hex.value = seed.value; matchColor(); };
+    hex.onkeydown = function(event) { if (event.key === "Enter") matchColor(); };
+
+    document.querySelector("#random").onclick = function() {
+      const jump = 1 + Math.floor(Math.random() * (palettes.length - 1));
+      lastPalette = (lastPalette + jump) % palettes.length;
+      paper = vary(palettes[lastPalette][0]);
+      ink = vary(palettes[lastPalette][1]);
+      reversed = false;
+      edition++;
+      showColors();
+      status.textContent = "New pair · " + paper + " / " + ink;
+    };
+
+    document.querySelector("#swap").onclick = function() {
+      const oldPaper = paper;
+      paper = ink;
+      ink = oldPaper;
+      reversed = !reversed;
+      showColors();
+      status.textContent = "Background and type swapped.";
+    };
+
+    function showBook(open) {
+      document.querySelector(".book").hidden = !open;
+      document.querySelector(".poster").hidden = open;
+      document.querySelector("#bookButton").setAttribute("aria-pressed", open);
+      document.querySelector("#posterButton").setAttribute("aria-pressed", !open);
+    }
+    document.querySelector("#bookButton").onclick = function() { showBook(true); };
+    document.querySelector("#posterButton").onclick = function() { showBook(false); };
+
+    // Alternate light and dark colors for each letter in the poster title.
+    titleText.oninput = function() {
+      const word = titleText.value.trim() || "color";
+      document.querySelectorAll(".headline").forEach(function(heading) {
+        heading.textContent = word.toLowerCase();
+      });
+
+      posterBig.innerHTML = "";
+      for (let i = 0; i < word.length; i++) {
+        const span = document.createElement("span");
+        span.textContent = word[i];
+        if (i % 2 === 1) {
+          span.className = "dark-letter";
+        } else {
+          span.className = "light-letter";
+        }
+        posterBig.appendChild(span);
+      }
+    };
+
+    posterBig.onclick = function() { titleText.focus(); titleText.select(); };
+    document.querySelectorAll(".headline").forEach(function(heading) {
+      heading.onclick = function() { titleText.focus(); titleText.select(); };
+    });
+
+    async function copyColor(color) {
+      try {
+        await navigator.clipboard.writeText(color);
+        status.textContent = "Copied " + color;
+      } catch {
+        window.prompt("Copy this HEX code", color);
+      }
+    }
+    document.querySelector("#paper").onclick = function() { copyColor(paper); };
+    document.querySelector("#ink").onclick = function() { copyColor(ink); };
+    showColors();
+  </script>
+</body>
+</html>
