@@ -1,114 +1,135 @@
-body {background-color:#D8DFC0 ;}
 * {
   box-sizing: border-box;
 }
 
 body {
   margin: 0;
-  padding: 60px 7% 80px;
-  background-color: #D8DFC0;
-  color: #75451D;
-  font-family: Futura, "Century Gothic", Arial, sans-serif;
-}
-
-header {
-  text-align: center;
-  margin-bottom: 55px;
-}
-
-header p {
-  margin: 0 0 20px;
-  font-size: 13px;
-  letter-spacing: 3px;
-}
-
-h1 {
-
-  margin: 0;
-  color: #75451D;
-  font-family: Futura, "Century Gothic", Arial, sans-serif;
-  font-size: clamp(60px, 9vw, 130px);
-  text-align: center;
-  line-height: 1;
-  letter-spacing: -3px;
-}
-
-main {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px;
-  max-width: 720px;
-  margin: 0 auto;
-}
-
-.box {
-  min-height: 180px;
-  padding: 24px;
+  min-height: 100vh;
+  background-color: #F4F3EE;
+  color: #141414;
+  font-family: Helvetica, Arial, sans-serif;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+}
 
-  color: #75451D;
+/* 상단 바 (우측 정렬) */
+header {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 20px 3%;
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: -0.02em;
+}
+
+/* 버건디에서 레드로 이어지는 그라디언트 */
+main {
+  width: 100%;
+  background: linear-gradient(120deg, #6A041D 0%, #9E1114 55%, #E62A17 100%);
+  color: #F4F3EE;
+  overflow: hidden;
+}
+
+.gallery {
+  display: flex;
+  align-items: flex-start;
+  gap: 28px;
+  padding: 40px 3%;
+  overflow-x: auto;
+}
+
+.card {
+  flex-shrink: 0;
   text-decoration: none;
-  transition: transform 0.3s;
+  color: inherit;
+  display: block;
 }
 
-.box:hover {
-  transform: translateY(-6px);
+/* 카드마다 크기와 높낮이를 다르게 배치 */
+.c1 { width: 230px; margin-top: 28px; }
+.c1 .thumb { height: 270px; }
+
+.c2 { width: 250px; margin-top: 0px; }
+.c2 .thumb { height: 230px; }
+
+.c3 { width: 260px; margin-top: 44px; }
+.c3 .thumb { height: 320px; }
+
+.c4 { width: 290px; margin-top: 14px; }
+.c4 .thumb { height: 200px; }
+
+.c5 { width: 240px; margin-top: 32px; }
+.c5 .thumb { height: 280px; }
+
+.c6 { width: 220px; margin-top: 6px; }
+.c6 .thumb { height: 260px; }
+
+.c7 { width: 260px; margin-top: 38px; }
+.c7 .thumb { height: 250px; }
+
+.c8 { width: 280px; margin-top: 12px; }
+.c8 .thumb { height: 240px; }
+
+.c9 { width: 240px; margin-top: 26px; }
+.c9 .thumb { height: 310px; }
+
+/* 썸네일 박스 + 고정 흑백 필터 */
+.thumb {
+  width: 100%;
+  background-color: #141414;
+  overflow: hidden;
 }
 
-.number {
-  font-size: 15px;
-  letter-spacing: 2px;
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: grayscale(100%) contrast(1.15);
 }
 
-h2 {
-  margin: 15px 0 8px;
-  font-size: 30px;
-  line-height: 1.1;
-  font-weight: normal;
+/* 레드 배경 위 카드 제목과 설명 */
+.caption {
+  margin-top: 10px;
 }
 
-.box p {
+.caption h2 {
   margin: 0;
-  font-size: 14px;
-  line-height: 1.5;
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: -0.02em;
+  color: #F4F3EE;
 }
 
-.walk {
-  background-color: #8CA3BF;
+.caption p {
+  margin: 3px 0 0 0;
+  font-size: 12px;
+  color: #F4F3EE;
+  opacity: 0.85;
 }
 
-.recipe {
-  background-color: #75451D;
-  color: #F2EBD9;
+/* 하단 소개글 + 바닥에서 잘리는 초대형 워드마크 */
+footer {
+  padding: 24px 2% 0 2%;
+  overflow: hidden;
 }
 
-.visual {
-  background-color: #F2EBD9;
+.intro {
+  max-width: 44ch;
+  margin: 0 auto 18px auto;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #E62A17;
 }
 
-.reflection {
-  background-color: #A8B58B;
-}
-.Recreate_Website{
-  background-color: salmon;
-}
-.clock {
-  background-color: lightblue;
-}
-.Album-Cover{
-  background-color: plum ;
-}
-.Interactive_Instrument {
-  background-color: lightgoldenrodyellow;
-}
-@media (max-width: 600px) {
-  body {
-    padding: 45px 6%;
-  }
-
-  main {
-    grid-template-columns: 1fr;
-  }
+.giant-title {
+  margin: 0 0 -0.18em 0;
+  font-size: clamp(64px, 11.2vw, 190px);
+  font-weight: bold;
+  line-height: 0.82;
+  letter-spacing: -0.055em;
+  text-align: center;
+  white-space: nowrap;
 }
